@@ -1,0 +1,16 @@
+<nav class="sidebar">
+  <div class="section">Main</div>
+  <a href="{{ url_for('dashboard') }}"
+     class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+  <a href="#">Weather Data</a>
+  <a href="#">Forecast</a>
+
+  <div class="section">Analysis</div>
+  <a href="#">Trends</a>
+  <a href="#">Reports</a>
+  <a href="#">Locations</a>
+
+  <div class="section">Account</div>
+  <a href="#">Profile</a>
+  <a href="#">Settings</a>
+</nav>
