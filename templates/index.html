@@ -3,68 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weather Data</title>
+  <title>WeatherLens</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
-      margin: 0;
-      padding: 2rem;
+      margin: 0; font-family: "Segoe UI", Arial, sans-serif;
+      background: #eef2f7; color: #1a202c;
     }
-    h1 { text-align: center; }
-    .count { text-align: center; color: #555; margin-bottom: 1rem; }
-    .wrap { max-width: 1000px; margin: 0 auto; overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Left: weather overview */
+    .overview { flex: 1; padding: 2.5rem; overflow-y: auto; }
+    .brand { font-size: 1.5rem; font-weight: 700; color: #2c5282; margin-bottom: .25rem; }
+    .sub { color: #64748b; margin-bottom: 2rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+    .card {
+      background: #fff; border-radius: 10px; padding: 1.1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
     }
-    th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid #e3e7eb; }
+    .card .label { font-size: .8rem; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+    .card .value { font-size: 1.8rem; font-weight: 700; margin-top: .3rem; }
+    .card .unit { font-size: .9rem; font-weight: 400; color: #64748b; }
+    .hot .value { color: #c05621; }
+    .cold .value { color: #2b6cb0; }
+    .rain .value { color: #2c7a7b; }
+
+    h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff;
+            border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid #e8edf3; }
     th:first-child, td:first-child { text-align: left; }
-    th { background: #2c5282; color: #fff; position: sticky; top: 0; }
-    tr:nth-child(even) td { background: #f8fafc; }
-    .error {
-      max-width: 1000px; margin: 0 auto 1rem; padding: 1rem;
-      background: #fed7d7; color: #742a2a; border-radius: 6px;
+    th { background: #2c5282; color: #fff; font-weight: 600; font-size: .85rem; }
+
+    .error { background: #fed7d7; color: #742a2a; padding: 1rem; border-radius: 8px; }
+
+    /* Right: login */
+    .login-panel {
+      width: 400px; background: #fff; padding: 3rem 2.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      box-shadow: -2px 0 12px rgba(0,0,0,.06);
+    }
+    .login-panel h2 { margin: 0 0 .25rem; font-size: 1.5rem; }
+    .login-panel p { color: #64748b; margin: 0 0 1.5rem; }
+    label { display: block; font-size: .85rem; margin-bottom: .3rem; font-weight: 600; }
+    input[type=text], input[type=password] {
+      width: 100%; padding: .7rem .8rem; margin-bottom: 1rem;
+      border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem;
+    }
+    input:focus { outline: 2px solid #90cdf4; border-color: #3182ce; }
+    button {
+      width: 100%; padding: .8rem; border: 0; border-radius: 6px;
+      background: #2c5282; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #2a4a7a; }
+    .flash { background: #fed7d7; color: #742a2a; padding: .7rem; border-radius: 6px; margin-bottom: 1rem; font-size: .9rem; }
+    .foot { margin-top: 1.5rem; font-size: .8rem; color: #94a3b8; text-align: center; }
+
+    @media (max-width: 800px) {
+      .layout { flex-direction: column-reverse; }
+      .login-panel { width: 100%; }
     }
   </style>
 </head>
 <body>
-  <h1>Weather Data</h1>
+<div class="layout">
 
-  {% if error %}
-    <div class="error"><strong>Database error:</strong> {{ error }}</div>
-  {% else %}
-    <p class="count">{{ rows|length }} days</p>
-  {% endif %}
+  <!-- Weather overview (aggregates from the database) -->
+  <main class="overview">
+    <div class="brand">☁ WeatherLens</div>
 
-  <div class="wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Avg Temp (°C)</th>
-          <th>Max Temp (°C)</th>
-          <th>Min Temp (°C)</th>
-          <th>Humidity (%)</th>
-          <th>Rain (mm)</th>
-          <th>Wind (m/s)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for r in rows %}
-        <tr>
-          <td>{{ r[0].strftime('%d %b %Y') }}</td>
-          {% for v in r[1:] %}
-            <td>{{ '%.2f'|format(v) if v is not none else '–' }}</td>
+    {% if error %}
+      <div class="error"><strong>Database error:</strong> {{ error }}</div>
+    {% elif s and s.days %}
+      <div class="sub">
+        NASA POWER data · {{ s.first_day.strftime('%d %b %Y') }} to {{ s.last_day.strftime('%d %b %Y') }}
+      </div>
+
+      <div class="cards">
+        <div class="card"><div class="label">Days recorded</div><div class="value">{{ s.days }}</div></div>
+        <div class="card"><div class="label">Avg temperature</div><div class="value">{{ s.avg_temp }}<span class="unit"> °C</span></div></div>
+        <div class="card hot"><div class="label">Hottest day</div><div class="value">{{ s.hottest }}<span class="unit"> °C</span></div></div>
+        <div class="card cold"><div class="label">Coldest night</div><div class="value">{{ s.coldest }}<span class="unit"> °C</span></div></div>
+        <div class="card rain"><div class="label">Total rainfall</div><div class="value">{{ s.total_rain }}<span class="unit"> mm</span></div></div>
+        <div class="card"><div class="label">Avg humidity</div><div class="value">{{ s.avg_humidity }}<span class="unit"> %</span></div></div>
+        <div class="card"><div class="label">Avg wind</div><div class="value">{{ s.avg_wind }}<span class="unit"> m/s</span></div></div>
+      </div>
+
+      <h2>Latest readings</h2>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Temp (°C)</th><th>Humidity (%)</th><th>Rain (mm)</th></tr>
+        </thead>
+        <tbody>
+          {% for r in latest %}
+          <tr>
+            <td>{{ r[0].strftime('%d %b %Y') }}</td>
+            {% for v in r[1:] %}
+              <td>{{ '%.2f'|format(v) if v is not none else '–' }}</td>
+            {% endfor %}
+          </tr>
           {% endfor %}
-        </tr>
-        {% else %}
-        <tr><td colspan="7" style="text-align:center">No data found</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+        </tbody>
+      </table>
+    {% else %}
+      <div class="sub">No weather data yet. Run the NASA data script first.</div>
+    {% endif %}
+  </main>
+
+  <!-- Login -->
+  <aside class="login-panel">
+    <h2>Welcome back</h2>
+    <p>Sign in to open your dashboard.</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required autofocus>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required>
+
+      <button type="submit">Sign in</button>
+    </form>
+
+    <div class="foot">© 2026 WeatherLens</div>
+  </aside>
+
+</div>
 </body>
 </html>

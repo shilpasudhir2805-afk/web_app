@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · WeatherLens</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #eef2f7; color: #1a202c; }
+
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 10;
+      background: #2c5282; color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 1.5rem;
+    }
+    .navbar .brand { font-weight: 700; font-size: 1.2rem; }
+    .navbar .right { display: flex; align-items: center; gap: 1.25rem; font-size: .95rem; }
+    .navbar a { color: #fff; text-decoration: none; opacity: .9; }
+    .navbar a:hover { opacity: 1; text-decoration: underline; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #90cdf4; color: #2c5282;
+              display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .sidebar {
+      position: fixed; top: 60px; bottom: 0; left: 0; width: 220px;
+      background: #1a365d; padding: 1rem 0; overflow-y: auto;
+    }
+    .sidebar a {
+      display: block; padding: .8rem 1.5rem; color: #cbd5e0;
+      text-decoration: none; font-size: .95rem;
+    }
+    .sidebar a:hover { background: #2a4a7a; color: #fff; }
+    .sidebar a.active { background: #2c5282; color: #fff; border-left: 4px solid #90cdf4; padding-left: calc(1.5rem - 4px); }
+    .sidebar .section { padding: 1rem 1.5rem .3rem; font-size: .7rem; text-transform: uppercase; color: #718096; letter-spacing: .08em; }
+
+    .content { margin: 60px 0 0 220px; padding: 2rem; }
+    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+    .sub { color: #64748b; margin-bottom: 1.5rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: #fff; border-radius: 10px; padding: 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .card .label { font-size: .8rem; color: #64748b; text-transform: uppercase; }
+    .card .value { font-size: 1.9rem; font-weight: 700; margin-top: .3rem; }
+
+    .panel { background: #fff; border-radius: 10px; padding: 1.2rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 1.5rem; }
+    .panel h3 { margin: 0 0 1rem; font-size: 1rem; }
+    .bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; }
+    .bar { flex: 1; background: #4299e1; border-radius: 4px 4px 0 0; position: relative; }
+    .bar span { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: .75rem; color: #64748b; }
+    .bars-wrap { padding-bottom: 26px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e8edf3; font-size: .9rem; }
+    th { color: #64748b; font-weight: 600; }
+    .tag { padding: 2px 10px; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+    .ok { background: #c6f6d5; color: #22543d; }
+    .warn { background: #feebc8; color: #7b341e; }
+
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">☁ WeatherLens</div>
+    <div class="right">
+      <a href="#">Help</a>
+      <a href="#">Notifications</a>
+      <span class="avatar">{{ user[0]|upper }}</span>
+      <span>{{ user }}</span>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="section">Main</div>
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Weather Data</a>
+    <a href="#">Forecast</a>
+    <div class="section">Analysis</div>
+    <a href="#">Trends</a>
+    <a href="#">Reports</a>
+    <a href="#">Locations</a>
+    <div class="section">Account</div>
+    <a href="#">Profile</a>
+    <a href="#">Settings</a>
+  </nav>
+
+  <!-- Content (dummy) -->
+  <main class="content">
+    <h1>Dashboard</h1>
+    <div class="sub">Welcome, {{ user }}. Everything below is sample data.</div>
+
+    <div class="grid">
+      <div class="card"><div class="label">Locations</div><div class="value">12</div></div>
+      <div class="card"><div class="label">Reports</div><div class="value">48</div></div>
+      <div class="card"><div class="label">Alerts</div><div class="value">3</div></div>
+      <div class="card"><div class="label">Uptime</div><div class="value">99.9%</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Weekly temperature (sample)</h3>
+      <div class="bars-wrap">
+        <div class="bars">
+          <div class="bar" style="height:60%"><span>Mon</span></div>
+          <div class="bar" style="height:72%"><span>Tue</span></div>
+          <div class="bar" style="height:55%"><span>Wed</span></div>
+          <div class="bar" style="height:80%"><span>Thu</span></div>
+          <div class="bar" style="height:90%"><span>Fri</span></div>
+          <div class="bar" style="height:68%"><span>Sat</span></div>
+          <div class="bar" style="height:75%"><span>Sun</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent activity (sample)</h3>
+      <table>
+        <thead><tr><th>Event</th><th>Location</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Data sync completed</td><td>Chennai</td><td>10 min ago</td><td><span class="tag ok">Success</span></td></tr>
+          <tr><td>Heavy rain alert</td><td>Kochi</td><td>1 hr ago</td><td><span class="tag warn">Warning</span></td></tr>
+          <tr><td>Report generated</td><td>Madurai</td><td>3 hrs ago</td><td><span class="tag ok">Success</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+</body>
+</html>
