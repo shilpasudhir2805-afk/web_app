@@ -3,30 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My App</title>
+  <title>Weather Data</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
       background: #f4f6f8;
+      margin: 0;
+      padding: 2rem;
     }
-    .card {
+    h1 { text-align: center; }
+    .count { text-align: center; color: #555; margin-bottom: 1rem; }
+    .wrap { max-width: 1000px; margin: 0 auto; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
       background: #fff;
-      padding: 2rem 3rem;
-      border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      text-align: center;
+    }
+    th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid #e3e7eb; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #2c5282; color: #fff; position: sticky; top: 0; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .error {
+      max-width: 1000px; margin: 0 auto 1rem; padding: 1rem;
+      background: #fed7d7; color: #742a2a; border-radius: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Hello from Render!</h1>
-    <p>Flask is serving this page.</p>
+  <h1>Weather Data</h1>
+
+  {% if error %}
+    <div class="error"><strong>Database error:</strong> {{ error }}</div>
+  {% else %}
+    <p class="count">{{ rows|length }} days</p>
+  {% endif %}
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Avg Temp (°C)</th>
+          <th>Max Temp (°C)</th>
+          <th>Min Temp (°C)</th>
+          <th>Humidity (%)</th>
+          <th>Rain (mm)</th>
+          <th>Wind (m/s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r[0].strftime('%d %b %Y') }}</td>
+          {% for v in r[1:] %}
+            <td>{{ '%.2f'|format(v) if v is not none else '–' }}</td>
+          {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center">No data found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </body>
 </html>
